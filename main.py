@@ -14,6 +14,23 @@ Total: 30.0g (oils 6.5g + alcohol 23.5g), 30ml spray bottle.
 Safety: patch-test on inner elbow, wait 24h before wearing; keep from flame and eyes.
 """
 
+OILS_G = [1.0, 1.0, 0.5, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5]
+ALCOHOL_G = 23.5
+
+
+def check_gate(text):
+    """Mirror the sealed gate: UTF-8 text of 1-800 chars, not only whitespace."""
+    if not text.strip():
+        raise SystemExit("gate: entry is only whitespace")
+    if not 1 <= len(text) <= 800:
+        raise SystemExit(f"gate: entry is {len(text)} chars, outside 1-800")
+    text.encode("utf-8")  # raises if not encodable as UTF-8
+    total = sum(OILS_G) + ALCOHOL_G
+    if abs(total - 30.0) > 1e-9:
+        raise SystemExit(f"gate: grams sum to {total}, not the stated 30.0g")
+
+
+check_gate(ENTRY)
 os.makedirs("/output", exist_ok=True)
 with open("/output/entry.txt", "w", encoding="utf-8") as f:
     f.write(ENTRY)
